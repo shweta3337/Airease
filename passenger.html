@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AirEase | Passenger Details</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #a1c4fd, #c2e9fb);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .details-box {
+            background: white;
+            padding: 30px;
+            width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #0077b6;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #023e8a;
+        }
+    </style>
+</head>
+<body>
+
+<div class="details-box">
+    <h2>Passenger Details</h2>
+
+    <input type="text" placeholder="Full Name" id="name" required>
+    <input type="text" placeholder="Passport Number" id="passport" required>
+    <input type="date" id="dob" required>
+    <input type="text" placeholder="Nationality" id="nationality" required>
+    <input type="text" placeholder="Contact Number" id="contact" required>
+    
+    <button onclick="saveDetails()">Next</button>
+</div>
+
+<script>
+    function saveDetails() {
+        // Get values
+        const name = document.getElementById("name").value;
+        const passport = document.getElementById("passport").value;
+        const dob = document.getElementById("dob").value;
+        const nationality = document.getElementById("nationality").value;
+        const contact = document.getElementById("contact").value;
+
+        // Basic validation
+        if (!name || !passport || !dob || !nationality || !contact) {
+            alert("Please fill all fields!");
+            return;
+        }
+
+        // Save to localStorage (we can use this to pass data to next page)
+        const passengerDetails = { name, passport, dob, nationality, contact };
+        localStorage.setItem("passengerDetails", JSON.stringify(passengerDetails));
+
+        // Go to next page (Seat & Class Selection)
+        window.location.href = "seat.html";
+    }
+</script>
+
+</body>
+</html>

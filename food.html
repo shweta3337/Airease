@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AirEase | Food Selection</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #fde68a, #fef3c7);
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+}
+
+h2 {
+    text-align: center;
+    color: #b45309;
+}
+
+.section {
+    margin-bottom: 25px;
+}
+
+.section h3 {
+    background: #f59e0b;
+    color: white;
+    padding: 8px;
+    border-radius: 6px;
+}
+
+.food-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px;
+    border-bottom: 1px solid #ddd;
+}
+
+.food-item label {
+    cursor: pointer;
+}
+
+.summary {
+    background: #f1f5f9;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #b45309;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #92400e;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>🍽 Select Your Meals</h2>
+
+    <div class="summary" id="summary">
+        <b>Selected Items:</b> None<br>
+        <b>Total Food Price:</b> ₹0
+    </div>
+
+    <div id="foodSections"></div>
+
+    <button onclick="saveFood()">Next</button>
+</div>
+
+<script>
+/* ---------- FOOD DATA ---------- */
+const foodMenu = {
+First: {
+    "Spicy": [
+        ["Lobster Thermidor",1200],["Wagyu Beef Pepper",1500],["Tandoori Chicken",800]
+    ],
+    "Sweet": [
+        ["Chocolate Fondant",600],["Baklava",500],["Berry Parfait",550]
+    ],
+    "Normal": [
+        ["Caviar Service",2000],["Mushroom Risotto",900],["Duck Breast",1100]
+    ]
+},
+Business: {
+    "Spicy": [
+        ["Chicken Tikka Masala",450],["Chili Garlic Prawns",600],["Spicy Ramen",500]
+    ],
+    "Sweet": [
+        ["Cheesecake",400],["Panna Cotta",350],["Apple Tatin",380]
+    ],
+    "Normal": [
+        ["Grilled Salmon",650],["Beef Fillet",750],["Pasta Pesto",420]
+    ]
+},
+Economy: {
+    "Spicy": [
+        ["Schezwan Fried Rice",250],["Peri-Peri Chicken",350],["Kung Pao Chicken",320]
+    ],
+    "Sweet": [
+        ["Brownie",200],["Fruit Salad",180],["Rice Pudding",160]
+    ],
+    "Normal": [
+        ["Roast Chicken",300],["Mac & Cheese",280],["Veg Couscous",260]
+    ]
+}
+};
+
+/* ---------- GET SEAT CLASS ---------- */
+const seatData = JSON.parse(localStorage.getItem("seatDetails"));
+const seatClass = seatData?.class || "Economy";
+
+const foodSections = document.getElementById("foodSections");
+const summary = document.getElementById("summary");
+
+let selectedFood = [];
+
+/* ---------- RENDER FOOD ---------- */
+for (let category in foodMenu[seatClass]) {
+    const div = document.createElement("div");
+    div.className = "section";
+    div.innerHTML = `<h3>${category} Dishes</h3>`;
+
+    foodMenu[seatClass][category].forEach(item => {
+        const row = document.createElement("div");
+        row.className = "food-item";
+        row.innerHTML = `
+            <label>
+                <input type="checkbox" onchange="toggleFood('${item[0]}',${item[1]})">
+                ${item[0]}
+            </label>
+            <span>₹${item[1]}</span>
+        `;
+        div.appendChild(row);
+    });
+
+    foodSections.appendChild(div);
+}
+
+/* ---------- LOGIC ---------- */
+function toggleFood(name, price) {
+    const index = selectedFood.findIndex(f => f.name === name);
+
+    if (index >= 0) {
+        selectedFood.splice(index, 1);
+    } else {
+        selectedFood.push({ name, price });
+    }
+
+    updateSummary();
+}
+
+function updateSummary() {
+    let total = selectedFood.reduce((sum, f) => sum + f.price, 0);
+
+    summary.innerHTML = `
+        <b>Selected Items:</b><br>
+        ${selectedFood.length ? selectedFood.map(f => `${f.name} - ₹${f.price}`).join("<br>") : "None"}<br><br>
+        <b>Total Food Price:</b> ₹${total}
+    `;
+}
+
+/* ---------- SAVE ---------- */
+function saveFood() {
+    localStorage.setItem("foodDetails", JSON.stringify(selectedFood));
+    window.location.href = "insurance.html";
+}
+</script>
+
+</body>
+</html>

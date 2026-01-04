@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AirEase | Luggage Selection</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #fddb92, #d1fdff);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .luggage-box {
+            background: white;
+            padding: 30px;
+            width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        label, input, button {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        input {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px;
+            background: #0077b6;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #023e8a;
+        }
+    </style>
+</head>
+<body>
+
+<div class="luggage-box">
+    <h2>Luggage Selection</h2>
+
+    <label for="weight">Enter Luggage Weight (kg):</label>
+    <input type="number" id="weight" placeholder="Enter weight" min="0">
+
+    <label for="extra">Extra Luggage (kg) - ₹100 per kg:</label>
+    <input type="number" id="extra" placeholder="Enter extra luggage weight" min="0">
+
+    <button onclick="saveLuggage()">Next</button>
+</div>
+
+<script>
+    function saveLuggage() {
+        const weight = parseFloat(document.getElementById("weight").value) || 0;
+        const extra = parseFloat(document.getElementById("extra").value) || 0;
+
+        if(weight < 0 || extra < 0) {
+            alert("Please enter valid weights!");
+            return;
+        }
+
+        const extraCharges = extra * 100; // ₹100 per extra kg
+
+        const luggageDetails = { weight, extra, extraCharges };
+        localStorage.setItem("luggageDetails", JSON.stringify(luggageDetails));
+
+        // Go to Food Selection page
+        window.location.href = "food.html";
+    }
+</script>
+
+</body>
+</html>

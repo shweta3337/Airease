@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AirEase | Insurance</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #e0f2fe, #f0f9ff);
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    max-width: 900px;
+    margin: auto;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+}
+
+h2 {
+    text-align: center;
+    color: #0c4a6e;
+}
+
+.section {
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #ddd;
+}
+
+.section h3 {
+    color: #0369a1;
+    margin-bottom: 10px;
+}
+
+.insurance-box {
+    background: #f1f5f9;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.insurance-box input {
+    margin-right: 8px;
+}
+
+.confirmation {
+    background: #dcfce7;
+    padding: 12px;
+    border-radius: 8px;
+    color: #166534;
+    font-weight: bold;
+}
+
+button {
+    display: block;
+    margin: 20px auto 0;
+    width: 220px;
+    padding: 12px;
+    background: #0284c7;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0369a1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>🛡 Travel Insurance</h2>
+
+    <!-- EXISTING INSURANCE -->
+    <div class="section">
+        <h3>Existing Insurance (Other Company)</h3>
+        <p>If you already have travel insurance, add details below:</p>
+        <input type="text" id="otherCompany" placeholder="Insurance Company Name">
+        <input type="text" id="policyNumber" placeholder="Policy Number">
+    </div>
+
+    <!-- AIRLINE INSURANCE -->
+    <div class="section">
+        <h3>AirEase Insurance Plans</h3>
+
+        <div class="insurance-box">
+            <label>
+                <input type="radio" name="plan" value="Basic" data-price="499" data-duration="Trip Duration">
+                <b>Basic Plan</b> – ₹499 <br>
+                Coverage: Trip cancellation, baggage delay<br>
+                Duration: Trip Duration
+            </label>
+        </div>
+
+        <div class="insurance-box">
+            <label>
+                <input type="radio" name="plan" value="Premium" data-price="999" data-duration="30 Days">
+                <b>Premium Plan</b> – ₹999 <br>
+                Coverage: Medical emergency, flight delay, baggage loss<br>
+                Duration: 30 Days
+            </label>
+        </div>
+
+        <div class="insurance-box">
+            <label>
+                <input type="radio" name="plan" value="Elite" data-price="1499" data-duration="60 Days">
+                <b>Elite Plan</b> – ₹1499 <br>
+                Coverage: Global medical + cancellation + data privacy protection<br>
+                Duration: 60 Days
+            </label>
+        </div>
+    </div>
+
+    <!-- CONFIRMATION -->
+    <div class="section" id="confirmation"></div>
+
+    <button onclick="saveInsurance()">Next</button>
+</div>
+
+<script>
+function saveInsurance() {
+    const otherCompany = document.getElementById("otherCompany").value;
+    const policyNumber = document.getElementById("policyNumber").value;
+
+    const selectedPlan = document.querySelector('input[name="plan"]:checked');
+
+    let insuranceData = {};
+
+    if (selectedPlan) {
+        insuranceData = {
+            type: "AirEase " + selectedPlan.value + " Plan",
+            price: Number(selectedPlan.dataset.price),
+            duration: selectedPlan.dataset.duration
+        };
+    } else if (otherCompany && policyNumber) {
+        insuranceData = {
+            type: "External Insurance",
+            company: otherCompany,
+            policy: policyNumber,
+            price: 0,
+            duration: "As per policy"
+        };
+    } else {
+        insuranceData = {
+            type: "No Insurance",
+            price: 0,
+            duration: "N/A"
+        };
+    }
+
+    localStorage.setItem("insuranceDetails", JSON.stringify(insuranceData));
+
+    document.getElementById("confirmation").innerHTML = `
+        <div class="confirmation">
+            ✔ Insurance confirmed: ${insuranceData.type}<br>
+            Duration: ${insuranceData.duration}<br>
+            Price: ₹${insuranceData.price}
+        </div>
+    `;
+
+    setTimeout(() => {
+        window.location.href = "confirm.html";
+    }, 1200);
+}
+</script>
+
+</body>
+</html>

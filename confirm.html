@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AirEase | Booking Confirmation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #d9f0ff, #ffffff);
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+        }
+        h2 { text-align: center; color: #0077b6; margin-bottom: 20px; }
+        h3 { color: #023e8a; margin-top: 20px; }
+        p { margin: 5px 0; font-size: 15px; }
+        .section { margin-bottom: 20px; border-bottom: 1px solid #ddd; padding-bottom: 15px; }
+        #totalAmount { font-size: 20px; color: green; font-weight: bold; }
+        .qr-code { text-align: center; margin-top: 20px; }
+        button.confirm {
+            display: block;
+            margin: 20px auto;
+            padding: 12px 25px;
+            background: #0077b6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button.confirm:hover { background: #023e8a; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>✈️ Booking Confirmation</h2>
+
+    <!-- Passenger Details -->
+    <div class="section">
+        <h3>Passenger Details</h3>
+        <p>Name: <span id="passengerName"></span></p>
+        <p>Mobile: <span id="passengerMobile"></span></p>
+    </div>
+
+    <!-- Seat & Flight -->
+    <div class="section">
+        <h3>Seat & Flight</h3>
+        <p>Seat Number: <span id="seatNumber"></span></p>
+        <p>Seat Type: <span id="seatType"></span></p>
+        <p>Flight Date: <span id="flightDate"></span></p>
+        <p>Day: <span id="flightDay"></span></p>
+        <p>Seat Price: <span id="seatPrice"></span></p>
+    </div>
+
+    <!-- Luggage -->
+    <div class="section">
+        <h3>Luggage Details</h3>
+        <p>Base Luggage: <span id="baseLuggage"></span></p>
+        <p>Extra Luggage: <span id="extraLuggage"></span></p>
+        <p>Extra Charges: <span id="extraLuggageCharges"></span></p>
+    </div>
+
+    <!-- Food -->
+    <div class="section">
+        <h3>Food Selection</h3>
+        <p id="foodItems"></p>
+        <p>Total Food Price: <span id="foodTotal"></span></p>
+    </div>
+
+    <!-- Insurance -->
+    <div class="section">
+        <h3>Insurance</h3>
+        <p>Plan: <span id="insurancePlan"></span></p>
+        <p>Duration: <span id="insuranceDuration"></span></p>
+        <p>Price: <span id="insurancePrice"></span></p>
+    </div>
+
+    <!-- Total -->
+    <h3>Total Amount: <span id="totalAmount"></span></h3>
+
+    <!-- Dummy QR Code -->
+    <div class="qr-code">
+        <h3>Scan QR for Payment</h3>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=DummyPayment" alt="QR Code">
+    </div>
+
+    <!-- Confirm Booking Button -->
+    <button class="confirm" onclick="confirmBooking()">Confirm Booking</button>
+</div>
+
+<script>
+    // Fetch data from localStorage
+    const passenger = JSON.parse(localStorage.getItem("passengerDetails")) || {};
+    const seat = JSON.parse(localStorage.getItem("seatDetails")) || {};
+    const luggage = JSON.parse(localStorage.getItem("luggageDetails")) || {};
+    const food = JSON.parse(localStorage.getItem("foodDetails")) || [];
+    const insurance = JSON.parse(localStorage.getItem("insuranceDetails")) || {};
+
+    // Passenger
+    document.getElementById("passengerName").innerText = passenger.name || "-";
+    document.getElementById("passengerMobile").innerText = passenger.contact || "-";
+
+    // Seat
+    document.getElementById("seatNumber").innerText = seat.seat || "-";
+    document.getElementById("seatType").innerText = seat.seatType || "-";
+    document.getElementById("flightDate").innerText = seat.date || "-";
+    document.getElementById("flightDay").innerText = seat.day || "-";
+    document.getElementById("seatPrice").innerText = seat.price ? "₹" + seat.price : "₹0";
+
+    // Luggage
+    document.getElementById("baseLuggage").innerText = luggage.weight ? luggage.weight + " kg" : "0 kg";
+    document.getElementById("extraLuggage").innerText = luggage.extra ? luggage.extra + " kg" : "0 kg";
+    document.getElementById("extraLuggageCharges").innerText = luggage.extraCharges ? "₹" + luggage.extraCharges : "₹0";
+
+    // Food
+    const foodList = food.map(f => `${f.name} - ₹${f.price}`).join("<br>") || "No food selected";
+    document.getElementById("foodItems").innerHTML = foodList;
+    const foodTotal = food.reduce((sum,f)=>sum+f.price,0);
+    document.getElementById("foodTotal").innerText = "₹" + foodTotal;
+
+    // Insurance
+    document.getElementById("insurancePlan").innerText = insurance.type || "No Insurance";
+    document.getElementById("insuranceDuration").innerText = insurance.duration || "-";
+    document.getElementById("insurancePrice").innerText = insurance.price ? "₹"+insurance.price : "₹0";
+
+    // Total Amount
+    const totalAmount = (seat.price || 0) + (luggage.extraCharges || 0) + foodTotal + (insurance.price || 0);
+    document.getElementById("totalAmount").innerText = "₹" + totalAmount;
+
+    // Confirm Booking Button
+    function confirmBooking() {
+        alert("🎉 Booking Confirmed!\nThank you for choosing AirEase.\nTotal Paid: ₹" + totalAmount);
+        // Optionally: clear localStorage if you want to start a new booking
+        // localStorage.clear();
+        window.location.href = "index.html"; // redirect to home page after confirmation
+    }
+</script>
+
+</body>
+</html>

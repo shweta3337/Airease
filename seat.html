@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AirEase | Flight Date & Seat Selection</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #a1c4fd, #c2e9fb);
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    max-width: 850px;
+    margin: auto;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+}
+
+h2 {
+    text-align: center;
+    color: #0077b6;
+}
+
+.section {
+    margin-bottom: 20px;
+}
+
+label {
+    font-weight: bold;
+}
+
+input[type="date"] {
+    padding: 6px;
+    margin-left: 10px;
+}
+
+.plane {
+    text-align: center;
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.class-select {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.class-select label {
+    margin: 0 12px;
+}
+
+.seat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 55px) 70px repeat(3, 55px);
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 15px;
+}
+
+.seat {
+    width: 55px;
+    height: 55px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    cursor: pointer;
+    text-align: center;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.first { background: #ffd166; }
+.business { background: #90dbf4; }
+.economy { background: #caffbf; }
+
+.seat.selected {
+    background: #0077b6;
+    color: white;
+}
+
+.seat.booked {
+    background: #adb5bd;
+    cursor: not-allowed;
+}
+
+.aisle {
+    text-align: center;
+    padding-top: 18px;
+    font-size: 12px;
+    color: #555;
+}
+
+.summary {
+    background: #f1f1f1;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    font-size: 14px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #0077b6;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #023e8a;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>✈️ Flight Date & Seat Selection</h2>
+
+    <!-- DATE SELECTION -->
+    <div class="section">
+        <label>Flight Date 📅</label>
+        <input type="date" id="flightDate" onchange="updateDay()">
+        <span id="flightDay" style="margin-left:15px;font-weight:bold;"></span>
+    </div>
+
+    <!-- CLASS -->
+    <div class="class-select">
+        <label><input type="radio" name="class" value="First"> First (₹6000)</label>
+        <label><input type="radio" name="class" value="Business"> Business (₹3500)</label>
+        <label><input type="radio" name="class" value="Economy"> Economy (₹1500)</label>
+    </div>
+
+    <div class="plane">🛫 Aircraft Cabin</div>
+
+    <!-- SUMMARY -->
+    <div class="summary" id="summary">
+        <b>Date:</b> - <br>
+        <b>Day:</b> - <br>
+        <b>Seat:</b> - <br>
+        <b>Class:</b> - <br>
+        <b>Seat Type:</b> - <br>
+        <b>Price:</b> ₹0
+    </div>
+
+    <!-- SEAT LAYOUT -->
+    <div class="seat-grid" id="seatGrid"></div>
+
+    <button onclick="saveSeat()">Next</button>
+</div>
+
+<script>
+const seatGrid = document.getElementById("seatGrid");
+const summary = document.getElementById("summary");
+
+const rows = 6;
+const seats = ["A","B","C","D","E","F"];
+
+const seatType = {
+    A:"Window", B:"Middle", C:"Aisle",
+    D:"Aisle",  E:"Middle", F:"Window"
+};
+
+const prices = { First:6000, Business:3500, Economy:1500 };
+
+const bookedSeats = ["2C","4D","5A"];
+
+let selectedSeat = null;
+let selectedClass = null;
+let selectedDate = "";
+let selectedDay = "";
+
+/* ---------- DATE ---------- */
+function updateDay(){
+    const dateInput = document.getElementById("flightDate").value;
+    if(!dateInput) return;
+
+    const dateObj = new Date(dateInput);
+    selectedDate = dateInput;
+    selectedDay = dateObj.toLocaleDateString("en-US",{weekday:"long"});
+
+    updateSummary();
+}
+
+/* ---------- SEATS ---------- */
+function getClassColor(cls){
+    return cls==="First" ? "first" : cls==="Business" ? "business" : "economy";
+}
+
+for(let r=1; r<=rows; r++){
+    seats.forEach((s,i)=>{
+        if(i===3){
+            const aisle=document.createElement("div");
+            aisle.className="aisle";
+            aisle.innerText="AISLE";
+            seatGrid.appendChild(aisle);
+        }
+
+        const seatNo = r+s;
+        const div = document.createElement("div");
+        div.className="seat";
+        div.innerHTML = `<b>${seatNo}</b><small>${seatType[s]}</small>`;
+
+        if(bookedSeats.includes(seatNo)){
+            div.classList.add("booked");
+        } else {
+            div.onclick = () => {
+                const cls = document.querySelector('input[name="class"]:checked');
+                if(!cls){
+                    alert("Please select class first");
+                    return;
+                }
+
+                document.querySelectorAll(".seat.selected")
+                    .forEach(x => x.classList.remove("selected"));
+
+                div.classList.add("selected", getClassColor(cls.value));
+                selectedSeat = seatNo;
+                selectedClass = cls.value;
+                updateSummary();
+            };
+        }
+
+        seatGrid.appendChild(div);
+    });
+}
+
+/* ---------- SUMMARY ---------- */
+function updateSummary(){
+    summary.innerHTML = `
+        <b>Date:</b> ${selectedDate || "-"}<br>
+        <b>Day:</b> ${selectedDay || "-"}<br>
+        <b>Seat:</b> ${selectedSeat || "-"}<br>
+        <b>Class:</b> ${selectedClass || "-"}<br>
+        <b>Seat Type:</b> ${selectedSeat ? seatType[selectedSeat.slice(1)] : "-"}<br>
+        <b>Price:</b> ₹${selectedClass ? prices[selectedClass] : 0}
+    `;
+}
+
+/* ---------- SAVE ---------- */
+function saveSeat(){
+    if(!selectedSeat || !selectedClass || !selectedDate){
+        alert("Please select flight date, class and seat");
+        return;
+    }
+
+    localStorage.setItem("seatDetails", JSON.stringify({
+        date: selectedDate,
+        day: selectedDay,
+        seat: selectedSeat,
+        class: selectedClass,
+        seatType: seatType[selectedSeat.slice(1)],
+        price: prices[selectedClass]
+    }));
+
+    window.location.href = "luggage.html";
+}
+</script>
+
+</body>
+</html>
